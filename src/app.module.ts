@@ -2,8 +2,9 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
+import { ProxyAwareThrottlerGuard } from './common/proxy-aware-throttler.guard';
 import { CurriculumModule } from './curriculum/curriculum.module';
 import { HealthController } from './health/health.controller';
 import { ProgressModule } from './progress/progress.module';
@@ -27,6 +28,6 @@ const accountModules = accountsEnabled
     CurriculumModule,
   ],
   controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: ProxyAwareThrottlerGuard }],
 })
 export class AppModule {}

@@ -51,3 +51,12 @@ npm run start:dev        # http://localhost:4000/api
 ## Deploying
 
 The UI talks to the API at `/api` on the same origin (Vite proxies it in dev). In production, serve both under one domain (reverse proxy), or set `VITE_API_URL` in the UI and keep both on the same site so the SameSite cookie is sent.
+
+## Rate limiting behind the proxy
+
+In production every request reaches the API through the Cloudflare Worker (`onpointlearn.com/api/*`) and Render's load balancer, so `req.ip` is a proxy address shared by all users. The Worker forwards the visitor's IP in `x-oplearn-client-ip` plus a shared secret in `x-oplearn-proxy-secret`; `ProxyAwareThrottlerGuard` (`src/common/`) rate-limits by that IP only when the secret matches `PROXY_SECRET`. Set the **same** long random value in both places:
+
+- Render → AMJ-CORE service → Environment → `PROXY_SECRET`
+- Cloudflare → Workers & Pages → oplearn-ui → Settings → Variables and Secrets → add **Secret** `PROXY_SECRET`
+
+Without it, the API still works but all users share one rate-limit bucket.
